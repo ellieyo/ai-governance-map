@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>How Frontier AI Models Are Governed Today</title>
+<style>
+  :root{
+    --binding:#c0392b; --lawref:#2f6fb0; --practice:#8a6fb0; --voluntary:#9aa0a6;
+    --ink:#1d2430; --muted:#5b6573; --faint:#8a93a0; --line:#e3e6ea; --bg:#fbfbfa; --card:#ffffff; --link:#3573b9;
+    --inforce:#2e7d52; --phasing:#b07d18; --proposed:#8a93a0; --contested:#c0392b;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    color:var(--ink);background:var(--bg);line-height:1.45;}
+  .wrap{max-width:1520px;margin:0 auto;padding:32px 24px 80px;}
+  header h1{font-size:26px;margin:0 0 6px;letter-spacing:-.01em;}
+  .stamp{font-size:12px;color:var(--faint);margin-top:5px;}
+  .pagefoot{margin-top:42px;padding-top:16px;border-top:1px solid var(--line);
+    font-size:11.5px;color:var(--faint);max-width:92ch;line-height:1.55;}
+
+  .intro{display:flex;gap:16px;align-items:stretch;margin:16px 0 2px;flex-wrap:wrap;}
+  .infobox{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:11px 14px;
+    flex:1 1 440px;max-width:660px;font-size:13px;color:var(--muted);line-height:1.5;}
+  .infobox p{margin:0 0 7px;}
+  .infobox p:last-child{margin:0;}
+  .infobox strong{color:#3a424e;}
+
+  .keybox{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:11px 14px;
+    min-width:320px;flex:0 1 auto;}
+  .key-title{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px;}
+  .filters{display:flex;flex-direction:column;gap:3px;}
+  .filt{cursor:default;user-select:none;font-size:12.5px;border:1px solid transparent;background:#fff;
+    border-radius:8px;padding:5px 8px;display:flex;align-items:baseline;gap:9px;transition:.15s;}
+  .filt .dot{width:11px;height:11px;border-radius:3px;flex:none;position:relative;top:1px;}
+  .filt .fl{font-weight:600;white-space:nowrap;}
+  .filt .def{color:var(--muted);font-weight:400;font-size:11.5px;}
+  /* legend chips are static — filtering lives in the dropdowns */
+
+  .topbar{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin:16px 0 0;}
+  .viewtog{display:flex;gap:0;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:#fff;}
+  .viewtog button{border:0;background:#fff;font-size:13px;padding:6px 16px;cursor:pointer;color:var(--muted);}
+  .viewtog button.on{background:var(--ink);color:#fff;}
+
+  .filterbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0;}
+  .filterbar .flabel{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;}
+  .filterbar .clearall{font-size:12px;color:var(--link);cursor:pointer;border:0;background:none;padding:6px 4px;}
+  .filterbar .clearall:hover{text-decoration:underline;}
+  .dd{position:relative;}
+  .dd-btn{font-size:12.5px;border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 12px;
+    cursor:pointer;display:flex;align-items:center;gap:8px;color:var(--ink);white-space:nowrap;}
+  .dd-btn:hover{border-color:#c7ccd2;}
+  .dd-btn .cnt{font-size:10.5px;color:var(--muted);background:#f0f2f4;border-radius:999px;padding:0 7px;}
+  .dd-btn .caret{color:var(--faint);font-size:10px;}
+  .dd-menu{position:absolute;top:calc(100% + 5px);left:0;z-index:30;background:#fff;border:1px solid var(--line);
+    border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.12);padding:6px;min-width:210px;max-height:320px;overflow:auto;}
+  .dd-menu.hidden{display:none;}
+  .dd-tools{display:flex;gap:14px;padding:3px 8px 7px;border-bottom:1px solid var(--line);margin-bottom:4px;}
+  .dd-tools button{font-size:11px;border:0;background:none;color:var(--link);cursor:pointer;padding:0;}
+  .dd-tools button:hover{text-decoration:underline;}
+  .dd-opt{display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:6px;cursor:pointer;font-size:12.5px;}
+  .dd-opt:hover{background:#f5f6f8;}
+  .dd-opt input{accent-color:var(--ink);cursor:pointer;}
+  .dd-dot{width:10px;height:10px;border-radius:3px;flex:none;}
+
+  .matrix-wrap{overflow:auto;max-height:calc(100vh - 220px);min-height:360px;margin-top:18px;padding-bottom:4px;}
+  .matrix{display:grid;grid-template-columns:130px repeat(7,minmax(168px,1fr));gap:8px;min-width:1360px;}
+  .corner{position:sticky;left:0;top:0;background:var(--bg);z-index:5;}
+  .chead{position:sticky;top:0;background:var(--bg);z-index:3;padding:2px 4px 8px;}
+  .chead .cf{font-size:13px;font-weight:700;letter-spacing:-.01em;}
+  .chead .cd{font-size:10.5px;font-weight:400;color:var(--muted);margin-top:2px;line-height:1.3;}
+  .rlabel{position:sticky;left:0;background:var(--bg);z-index:3;font-size:13.5px;font-weight:700;color:#3a424e;
+    padding:10px 10px 0 0;line-height:1.25;}
+  .rlabel small{display:block;font-weight:400;font-size:10.5px;color:var(--faint);margin-top:3px;}
+  .cell{display:flex;flex-direction:column;gap:8px;min-height:44px;}
+  .cell .empty{color:#d4d8dd;font-size:18px;align-self:center;margin-top:12px;}
+  .rowsep{grid-column:1 / -1;height:1px;background:var(--line);margin:2px 0;}
+
+  .card{background:#fff;border:1px solid var(--line);border-left-width:5px;border-radius:8px;
+    padding:9px 10px;cursor:pointer;transition:.15s;}
+  .card:hover{box-shadow:0 3px 10px rgba(0,0,0,.07);transform:translateY(-1px);}
+  .card.dim{opacity:.14;filter:grayscale(.4);}
+  .card.active{box-shadow:0 0 0 2px var(--ink);}
+  .card .verb{font-size:12px;font-weight:700;line-height:1.3;}
+  .card .art{display:block;font-size:11px;color:var(--link);text-decoration:none;margin-top:6px;
+    overflow-wrap:anywhere;word-break:break-word;}
+  .card .art:hover{text-decoration:underline;}
+  .card .who{font-size:11px;color:#3a424e;margin-top:6px;}
+  .card .loc{font-size:10.5px;color:var(--faint);margin-top:1px;}
+  .card .llist{border-top:1px solid #eef0f2;margin-top:8px;padding-top:7px;}
+  .card .lrow{font-size:10.5px;line-height:1.8;}
+  .card .lname{color:#3a424e;}
+  .card .lart{color:var(--link);text-decoration:none;}
+  .card .lart:hover{text-decoration:underline;}
+  .card .lnone{color:#b3b9c0;font-style:italic;}
+
+  .tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px;align-items:center;}
+  .status{font-size:9.5px;font-weight:700;padding:1px 8px;border-radius:999px;display:inline-flex;align-items:center;gap:5px;
+    background:#f6f7f8;border:1px solid var(--line);}
+  .status::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--proposed);}
+  .status.inforce::before{background:#2e7d52;} .status.inforce{color:#226b45;}
+  .status.phasing::before{background:#e09b1a;} .status.phasing{color:#9c6a07;}
+  .status.proposed::before{background:#9aa0a6;} .status.proposed{color:#6b7480;}
+  .status.contested::before{background:#d11d4a;} .status.contested{color:#b01540;}
+
+  .card.gap{border:1px dashed #c7ccd2;border-left:1px dashed #c7ccd2;background:#fafbfc;cursor:pointer;}
+  .card.gap:hover{box-shadow:0 3px 10px rgba(0,0,0,.05);transform:translateY(-1px);}
+  .card.gap .verb{color:#9aa0a6;font-style:italic;}
+  .card.gap .note{font-size:10.5px;color:#9aa0a6;margin-top:6px;line-height:1.45;}
+  .card.gap .gaptag{font-size:9px;letter-spacing:.06em;text-transform:uppercase;color:#b3b9c0;margin-bottom:3px;}
+
+  /* timeline */
+  #view-timeline{margin-top:22px;max-width:980px;}
+  .tl{position:relative;margin-left:10px;border-left:2px solid var(--line);}
+  /* one row per month, evenly down the axis — every month identical */
+  .tlmonth{position:relative;padding:0 0 2px 26px;min-height:24px;}
+  .tlmonth::before{content:'';position:absolute;left:-7px;top:3px;width:12px;height:12px;border-radius:50%;
+    background:#fff;border:2px solid #9aa0a6;}
+  .mlabel{font-size:12px;font-weight:700;color:#3a424e;letter-spacing:.01em;line-height:1.4;margin-bottom:4px;}
+  /* a mechanism as a wide card, left edge colored by binding force (matches matrix) */
+  .tlmech{background:#fff;border:1px solid var(--line);border-left:5px solid var(--line);border-radius:8px;
+    padding:8px 12px;margin:6px 0;transition:.15s;}
+  .tlmech:hover{box-shadow:0 2px 9px rgba(0,0,0,.06);}
+  .tlmech.dim{opacity:.16;filter:grayscale(.35);}
+  .tlmrow{display:flex;align-items:center;gap:0;flex-wrap:wrap;}
+  .tlmech .tlname{font-weight:600;color:var(--ink);font-size:13px;}
+  .tlmech .tlnote{color:var(--muted);font-size:12px;margin-top:3px;}
+  .tlmech.rescinded .tlname{color:var(--faint);text-decoration:line-through;}
+  /* status pill on a mechanism row */
+  .tlstatus{font-size:9px;font-weight:700;padding:0 7px;line-height:15px;border-radius:999px;
+    border:1px solid var(--line);background:#f6f7f8;color:#6b7480;display:inline-block;vertical-align:middle;
+    text-transform:uppercase;letter-spacing:.03em;margin-left:6px;}
+  .tlstatus.contested{color:#b01540;border-color:#f0c4cf;background:#fdf2f5;}
+  .tlstatus.phasing{color:#9c6a07;border-color:#ecd9ad;background:#fbf6ea;}
+  .tlstatus.rescinded{color:#6b7480;}
+  .tlstatus.pending{color:#6b7480;}
+  .tlstatus.scheduled{color:#3573b9;border-color:#cfe0f2;background:#f2f7fc;}
+  .hidden{display:none;}
+
+  .panel{position:fixed;left:0;right:0;bottom:0;margin:0 auto;max-width:1520px;
+    background:#fff;border:1px solid var(--line);border-bottom:0;border-radius:12px 12px 0 0;
+    padding:16px 42px 18px 18px;box-shadow:0 -6px 24px rgba(0,0,0,.13);
+    max-height:46vh;overflow-y:auto;z-index:50;}
+  .panel.empty{display:none;}
+  .pclose{position:absolute;top:9px;right:14px;font-size:22px;line-height:1;color:var(--faint);
+    cursor:pointer;user-select:none;}
+  .pclose:hover{color:var(--ink);}
+  .panel .ptop{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:4px;}
+  .panel .pname{font-size:16px;font-weight:700;}
+  .panel .pill{font-size:11px;font-weight:600;color:#fff;border-radius:999px;padding:2px 10px;}
+  .panel .pmeta{font-size:11.5px;color:var(--muted);margin-bottom:8px;}
+  .panel .pbody{font-size:13.5px;color:#2c3440;max-width:94ch;}
+  .panel .plist{margin-top:10px;font-size:12.5px;line-height:1.9;}
+  .panel .plist a{color:var(--link);text-decoration:none;}
+  .panel .plist a:hover{text-decoration:underline;}
+  .panel .plist .lnone{color:#b3b9c0;font-style:italic;}
+  .panel .part{display:inline-block;margin-top:10px;font-size:12.5px;color:var(--link);text-decoration:none;}
+  .panel .part:hover{text-decoration:underline;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>How Frontier AI Models Are Governed Today</h1>
+    <div class="stamp">Snapshot as of June 2026 &middot; mechanisms, dates, and legal force change frequently</div>
+  </header>
+
+  <div class="intro">
+    <div class="infobox">
+      <div class="key-title">How to read this</div>
+      <p><strong>Rows</strong> are actors: AI labs, governments, independent institutions, and the infrastructure layer.</p>
+      <p><strong>Columns</strong> are governance functions: what governing actually does, from setting standards to enforcing liability.</p>
+      <p>Each card is a mechanism, and color shows how much legal force it carries. Click any card to open its details and source links.</p>
+    </div>
+    <div class="keybox">
+        <div class="key-title">Binding force</div>
+        <div class="filters" id="filters">
+          <div class="filt" data-force="binding"><span class="dot" style="background:var(--binding)"></span><span class="fl">Binding law:</span> <span class="def">required by law, with penalties for breaking it</span></div>
+          <div class="filt" data-force="lawref"><span class="dot" style="background:var(--lawref)"></span><span class="fl">Law-referenced standard:</span> <span class="def">voluntary, but a law points to it as the way to comply</span></div>
+          <div class="filt" data-force="practice"><span class="dot" style="background:var(--practice)"></span><span class="fl">Best practice:</span> <span class="def">voluntary, but the market or peers treat it as the norm</span></div>
+          <div class="filt" data-force="voluntary"><span class="dot" style="background:var(--voluntary)"></span><span class="fl">Voluntary:</span> <span class="def">self-imposed, nothing outside requires it</span></div>
+        </div>
+      </div>
+  </div>
+
+  <div class="topbar">
+    <div class="viewtog" id="viewtog">
+      <button data-view="matrix" class="on">Matrix</button>
+      <button data-view="timeline">Timeline</button>
+    </div>
+    <div class="filterbar" id="filterbar"></div>
+  </div>
+
+  <div id="view-matrix">
+    <div class="matrix-wrap">
+      <div class="matrix" id="matrix"></div>
+    </div>
+  </div>
+  <div id="view-timeline" class="hidden"></div>
+
+  <footer class="pagefoot">Compiled from public government, standards-body, and company sources. Informational only &mdash; not legal advice. Mechanisms, dates, and legal force change frequently; verify against primary sources before relying on any entry.</footer>
+
+  <div class="panel empty" id="panel"><span class="pclose" id="pclose">&times;</span><div id="pcontent"></div></div>
+</div>
+
+<script>
+const COLORS={binding:'#c0392b',lawref:'#2f6fb0',practice:'#8a6fb0',voluntary:'#9aa0a6'};
+const FORCE_LABEL={binding:'Binding law',lawref:'Law-referenced standard',practice:'Best practice',voluntary:'Voluntary'};
+const STATUS_LABEL={inforce:'In force',phasing:'Phasing in',proposed:'Proposed',contested:'Contested',untested:'Untested',rescinded:'Rescinded',pending:'Awaiting ratification',scheduled:'Scheduled'};
+
+const LOC_MAP=[
+ [/united states|^us$|\bus\b|u\.s\./i,'US'],
+ [/united kingdom|\buk\b/i,'United Kingdom'],
+ [/european union|\beu\b|europe/i,'European Union'],
+ [/china/i,'China'],[/south korea/i,'South Korea'],[/singapore/i,'Singapore'],
+ [/japan/i,'Japan'],[/brazil/i,'Brazil'],[/india/i,'India'],
+ [/taiwan/i,'Taiwan'],[/netherlands/i,'Netherlands'],[/international/i,'International'],
+];
+function normLocations(loc){
+ if(!loc) return [];
+ const out=new Set();
+ loc.split(/[,/]/).forEach(tok=>{const t=tok.trim();if(!t)return;
+   for(const [re,name] of LOC_MAP){ if(re.test(t)){ out.add(name); break; } }});
+ return [...out];
+}
+
+const COLUMNS=[
+ {fn:'Set standards', desc:'Define rules and thresholds.'},
+ {fn:'Test and evaluate', desc:'Probe for dangerous capabilities.'},
+ {fn:'Disclose and report', desc:'Publish capabilities and risks.'},
+ {fn:'Label and trace provenance', desc:'Watermark and trace AI-generated content.'},
+ {fn:'Restrict access', desc:'Control compute, weights, capabilities.'},
+ {fn:'Monitor post-deployment', desc:'Surface harms after release.'},
+ {fn:'Enforce and impose liability', desc:'Attach consequences.'},
+];
+
+const ROWS=[
+ {row:'AI Labs', sub:'self-governance'},
+ {row:'Governments', sub:'public authority'},
+ {row:'Independent institutions', sub:'third parties'},
+ {row:'Infrastructure & intermediaries', sub:'the stack / chokepoints'},
+];
+
+const CARDS=[
+ // ===== AI LABS =====
+ {kind:'list', row:'AI Labs', fns:['Set standards'], force:'voluntary',
+  verb:'Define capability thresholds and safeguards', who:'Frontier labs', location:'US, China',
+  items:[
+   {name:'Anthropic', artifact:'Responsible Scaling Policy', url:'https://www.anthropic.com/responsible-scaling-policy'},
+   {name:'OpenAI', artifact:'Preparedness Framework', url:'https://openai.com/index/updating-our-preparedness-framework/'},
+   {name:'Google DeepMind', artifact:'Frontier Safety Framework', url:'https://deepmind.google/discover/blog/updating-the-frontier-safety-framework/'},
+   {name:'Meta', artifact:'Frontier AI Framework', url:'https://about.fb.com/news/2025/02/meta-approach-frontier-ai/'},
+   {name:'Microsoft', artifact:'Frontier Governance Framework', url:'https://cdn-dynmedia-1.microsoft.com/is/content/microsoftcorp/microsoft/final/en-us/microsoft-brand/documents/Microsoft-Frontier-Governance-Framework.pdf'},
+   {name:'xAI', artifact:'Risk Management Framework', url:'https://x.ai/safety'},
+   {name:'DeepSeek', artifact:'None', url:''},
+  ],
+  desc:'Each frontier lab sets its own capability thresholds and the safeguards it commits to at each level. Self-imposed and self-enforced. DeepSeek has not published a framework.'},
+
+ {kind:'list', row:'AI Labs', fns:['Disclose and report'], force:'voluntary',
+  verb:'Publish model capabilities and limits', who:'Frontier labs', location:'US, China',
+  items:[
+   {name:'Anthropic', artifact:'System cards', url:'https://www.anthropic.com/system-cards'},
+   {name:'OpenAI', artifact:'System cards', url:'https://openai.com/index/gpt-5-system-card/'},
+   {name:'Google DeepMind', artifact:'Model cards', url:'https://deepmind.google/models/model-cards/'},
+   {name:'Meta', artifact:'Model cards', url:'https://www.llama.com/'},
+   {name:'xAI', artifact:'Model cards', url:'https://x.ai/safety'},
+   {name:'DeepSeek', artifact:'Model cards', url:'https://fe-static.deepseek.com/chat/transparency/deepseek-V4-model-card-EN.pdf'},
+  ],
+  desc:'At release, labs publish documentation of a model&rsquo;s capabilities, limits, and evaluation results. Format and depth are each lab&rsquo;s choice.'},
+
+ {kind:'single', row:'AI Labs', fns:['Test and evaluate'], force:'voluntary',
+  verb:'Run pre-deployment safety evaluations',
+  artifact:'', url:'', who:'Frontier labs', location:'US, China',
+  desc:'Before release, labs run a battery of evaluations against the thresholds in their safety frameworks: dangerous-capability tests (biology, chemistry, cyber, and autonomy / self-replication), alignment and scheming tests, and capability benchmarks. Results are reported in each model&rsquo;s system card.'},
+
+ {kind:'single', row:'AI Labs', fns:['Test and evaluate'], force:'voluntary',
+  verb:'Red-team models before release',
+  artifact:'', url:'', who:'Frontier labs', location:'US, China',
+  desc:'Adversarial probing by internal and external red teams to elicit harmful behaviour or bypass safeguards. A specific complement to the structured evaluations above.'},
+
+ {kind:'single', row:'AI Labs', fns:['Restrict access'], force:'voluntary',
+  verb:'Gate access via API and weight security',
+  artifact:'', url:'', who:'Frontier labs', location:'US, China',
+  desc:'Application programming interface (API) gating, staged release, and internal weight security controlling who can reach a model. Voluntary, but increasingly expected by regulators.'},
+
+ {kind:'list', row:'AI Labs', fns:['Restrict access'], force:'voluntary',
+  verb:'Filter misuse with safety classifiers', who:'Frontier labs', location:'US, China',
+  items:[
+   {name:'Anthropic', artifact:'Constitutional Classifiers', url:'https://www.anthropic.com/research/constitutional-classifiers'},
+   {name:'OpenAI', artifact:'Moderation API', url:'https://developers.openai.com/api/docs/guides/moderation'},
+   {name:'Google DeepMind', artifact:'ShieldGemma', url:'https://deepmind.google/models/gemma/shieldgemma-2/'},
+   {name:'Meta', artifact:'Llama Guard', url:'https://ai.meta.com/research/publications/llama-guard-llm-based-input-output-safeguard-for-human-ai-conversations/'},
+   {name:'Microsoft', artifact:'Azure AI Content Safety', url:'https://learn.microsoft.com/en-us/azure/ai-services/content-safety/overview'},
+   {name:'xAI', artifact:'None', url:''},
+   {name:'DeepSeek', artifact:'None', url:''},
+  ],
+  desc:'Runtime classifiers that screen inputs and outputs to block harmful requests, such as jailbreaks seeking weapons uplift. Most frontier labs publish or deploy comparable input/output filters.'},
+
+ {kind:'single', row:'AI Labs', fns:['Monitor post-deployment'], force:'voluntary',
+  verb:'Maintain incident response',
+  artifact:'', url:'', who:'Frontier labs', location:'US, China',
+  desc:'Internal monitoring and misuse-detection processes for responding to safety incidents after release. Run internally; not published as a standalone, linkable document.'},
+
+ {kind:'list', row:'AI Labs', fns:['Monitor post-deployment'], force:'voluntary',
+  verb:'Reward vulnerability reports (bug bounties)', who:'Frontier labs', location:'US, China',
+  items:[
+   {name:'Anthropic', artifact:'HackerOne program', url:'https://hackerone.com/anthropic'},
+   {name:'OpenAI', artifact:'Bug bounty program', url:'https://openai.com/index/bug-bounty-program/'},
+   {name:'Google DeepMind', artifact:'AI Vulnerability Reward Program', url:'https://bughunters.google.com/'},
+   {name:'Meta', artifact:'Bug bounty program', url:'https://bugbounty.meta.com/'},
+   {name:'xAI', artifact:'None', url:''},
+   {name:'DeepSeek', artifact:'None', url:''},
+  ],
+  desc:'Public programs paying outside researchers to report vulnerabilities and safety flaws in deployed models.'},
+
+ {kind:'single', row:'AI Labs', fns:['Set standards'], force:'voluntary',
+  verb:'Develop shared industry safety practices',
+  artifact:'Frontier Model Forum', url:'https://www.frontiermodelforum.org/', who:'Member labs', location:'International',
+  desc:'An industry body (Anthropic, Google, Microsoft, OpenAI and others) developing shared safety practices. Self-organized, with no external authority.'},
+
+ {kind:'single', row:'AI Labs', fns:['Set standards'], force:'voluntary',
+  verb:'Pledge to maintain safety frameworks',
+  artifact:'Seoul Frontier AI Safety Commitments', url:'https://www.gov.uk/government/publications/frontier-ai-safety-commitments-ai-seoul-summit-2024',
+  who:'Signatory companies', location:'International',
+  desc:'Sixteen-plus companies pledged at the 2024 Seoul AI Summit to maintain safety frameworks and risk thresholds. A political commitment, not a legal one.'},
+
+ {kind:'list', row:'AI Labs', fns:['Enforce and impose liability'], force:'voluntary',
+  verb:'Hold themselves to account internally', who:'Frontier labs', location:'US',
+  items:[
+   {name:'Anthropic', artifact:'Long-Term Benefit Trust', url:'https://www.anthropic.com/news/the-long-term-benefit-trust'},
+   {name:'OpenAI', artifact:'Safety & Security Committee', url:'https://openai.com/index/openai-board-forms-safety-and-security-committee/'},
+   {name:'Anthropic', artifact:'Responsible Scaling Officer', url:'https://www.anthropic.com/responsible-scaling-policy'},
+   {name:'Anthropic, OpenAI, xAI', artifact:'Public-benefit corporation', url:'https://openai.com/index/evolving-our-structure/'},
+  ],
+  desc:'The only &ldquo;enforcement&rdquo; labs face for their own commitments is self-imposed: mission-locked corporate structures (Anthropic&rsquo;s Long-Term Benefit Trust, public-benefit-corporation charters), board-level safety committees, and internal responsible-scaling officers who can in principle pause a release. No external authority backs them, and a company can restructure them. This is why the rest of this column matters.'},
+
+ {kind:'list', row:'AI Labs', fns:['Label and trace provenance'], force:'voluntary',
+  verb:'Watermark AI-generated outputs', who:'Frontier labs', location:'US, China',
+  items:[
+   {name:'Anthropic', artifact:'None', url:''},
+   {name:'OpenAI', artifact:'Content Credentials (C2PA)', url:'https://openai.com/index/advancing-content-provenance/'},
+   {name:'Google DeepMind', artifact:'SynthID', url:'https://deepmind.google/models/synthid/'},
+   {name:'Meta', artifact:'Stable Signature', url:'https://ai.meta.com/blog/stable-signature-watermarking-generative-ai/'},
+   {name:'Microsoft', artifact:'Content Credentials', url:'https://learn.microsoft.com/en-us/azure/foundry-classic/openai/concepts/content-credentials'},
+   {name:'xAI', artifact:'None', url:''},
+   {name:'DeepSeek', artifact:'None', url:''},
+  ],
+  desc:'Labs embed imperceptible watermarks or signed provenance metadata into generated images, audio, and video so content can later be detected as AI-made. Google DeepMind&rsquo;s SynthID is the most developed; OpenAI, Meta, and Microsoft mark images via the C2PA standard. Text-only providers like Anthropic have no deployed watermarking. Voluntary, and detection weakens under heavy editing.'},
+
+ // ===== GOVERNMENTS =====
+ {kind:'single', row:'Governments', fns:['Restrict access','Monitor post-deployment'], force:'binding', status:'phasing',
+  verb:{'Restrict access':'Verify foreign cloud customers (KYC)','Monitor post-deployment':'Report large training runs'},
+  artifact:'KYC rule for cloud (IaaS)', url:'https://www.bis.gov/press-release/commerce-proposes-rule-advance-u.s.-national-security-interests-implement-biden-harris-administrations-ai',
+  who:'US Department of Commerce', location:'US',
+  desc:{'Restrict access':'A U.S. rule requiring Infrastructure-as-a-Service (IaaS) cloud providers to run customer-identification programs that verify foreign account holders. Proposed January 2024, finalized in early 2026 with a one-year implementation window. Governs frontier AI through the compute chokepoint.',
+        'Monitor post-deployment':'The same rule requires providers to report transactions in which a foreign person trains a large AI model with potential malicious-cyber capabilities.'}},
+
+ {kind:'single', row:'Governments', fns:['Set standards'], force:'practice', status:'inforce',
+  verb:'Provide a voluntary risk framework',
+  artifact:'AI Risk Management Framework', url:'https://www.nist.gov/itl/ai-risk-management-framework',
+  who:'NIST', location:'US',
+  desc:'A voluntary risk-management framework from the U.S. National Institute of Standards and Technology (NIST), now stewarded by the Center for AI Standards and Innovation (CAISI). Influential and widely referenced, but not legally required.'},
+
+ {kind:'single', row:'Governments', fns:['Set standards'], force:'lawref', status:'inforce',
+  verb:'Set conduct rules for general-purpose AI',
+  artifact:'GPAI Code of Practice', url:'https://digital-strategy.ec.europa.eu/en/policies/contents-code-gpai',
+  who:'EU AI Office', location:'European Union',
+  desc:'A voluntary code for providers of general-purpose AI (GPAI). Signing grants a &ldquo;presumption of conformity,&rdquo; a safe harbor under the binding European Union AI Act.'},
+
+ {kind:'single', row:'Governments', fns:['Set standards'], force:'lawref', status:'proposed',
+  verb:'Draft harmonised technical standards',
+  artifact:'CEN-CENELEC AI standards', url:'https://www.cencenelec.eu/areas-of-work/cen-cenelec-topics/artificial-intelligence/',
+  who:'European standards bodies', location:'European Union',
+  desc:'Harmonised technical standards from the European standards bodies CEN (European Committee for Standardization) and CENELEC (European Committee for Electrotechnical Standardization), written to operationalize the European Union AI Act. Once cited, they become the de-facto compliance baseline, still in progress.'},
+
+ {kind:'single', row:'Governments', fns:['Test and evaluate','Monitor post-deployment'], force:'voluntary',
+  verb:{'Test and evaluate':'Test models for dangerous capabilities','Monitor post-deployment':'Probe deployed models after release'},
+  artifact:'UK AI Security Institute', url:'https://www.aisi.gov.uk/', who:'UK Government', location:'United Kingdom',
+  desc:{'Test and evaluate':'A United Kingdom government institute (the AI Security Institute) that has tested more than 30 frontier models under voluntary access agreements. Publishes findings but cannot block a release.',
+        'Monitor post-deployment':'Keeps probing models after release, but has no power to recall or suspend a deployed system.'}},
+
+ {kind:'single', row:'Governments', fns:['Test and evaluate','Monitor post-deployment'], force:'voluntary',
+  verb:{'Test and evaluate':'Evaluate models for security risks','Monitor post-deployment':'Test deployed models post-release'},
+  artifact:'CAISI', url:'https://www.nist.gov/caisi', who:'US Government', location:'US',
+  desc:{'Test and evaluate':'The Center for AI Standards and Innovation (CAISI), formerly the U.S. AI Safety Institute, evaluates frontier models. Its mandate shifted toward security and standards in 2025.',
+        'Monitor post-deployment':'Conducts ongoing testing of deployed models, but has no recall authority.'}},
+
+ {kind:'single', row:'Governments', fns:['Test and evaluate','Monitor post-deployment'], force:'voluntary', status:'inforce',
+  verb:{'Test and evaluate':'Coordinate cross-border model testing','Monitor post-deployment':'Share post-release test findings'},
+  artifact:'AI Safety Institute network', url:'https://www.nist.gov/news-events/news/2026/02/international-network-advanced-ai-measurement-evaluation-and-science',
+  who:'Member governments', location:'International',
+  desc:{'Test and evaluate':'National AI safety and security institutes coordinating shared testing methods across countries.',
+        'Monitor post-deployment':'Coordinated post-release testing; soft coordination, no binding power.'}},
+
+ {kind:'single', row:'Governments', fns:['Set standards'], force:'voluntary', status:'inforce',
+  verb:'Convene states to coordinate on AI',
+  artifact:'AI Safety / Action Summit series', url:'https://www.gov.uk/government/topical-events/ai-safety-summit-2023',
+  who:'Host governments', location:'International',
+  desc:'The recurring summit track &mdash; Bletchley Park (Nov 2023, the Bletchley Declaration) &rarr; Seoul (May 2024, the Frontier AI Safety Commitments) &rarr; the Paris AI Action Summit (Feb 2025) &rarr; India (next) &mdash; alongside the new UN Global Dialogue on AI Governance. This is the diplomatic venue that produces most of the international commitments elsewhere on this map. Paris also exposed the fault lines: the United States and United Kingdom declined to sign its declaration. Convening power only; no binding output.'},
+
+ {kind:'single', row:'Governments', fns:['Set standards'], force:'practice', status:'inforce',
+  verb:'Set an international code of conduct',
+  artifact:'G7 Hiroshima Process Code of Conduct', url:'https://www.mofa.go.jp/policy/economy/technology/hiroshimaprocess.html',
+  who:'G7', location:'International',
+  desc:'A voluntary international code of conduct for organizations developing advanced AI, agreed under the 2023 G7 Hiroshima Process. Its guiding actions &mdash; risk testing, transparency reporting, security controls, content authentication &mdash; feed national frameworks and align with the OECD Principles. Non-binding, but a reference baseline that member economies and many labs point to.'},
+
+ {kind:'single', row:'Governments', fns:['Test and evaluate','Set standards'], force:'voluntary', status:'inforce',
+  verb:{'Test and evaluate':'Offer an open testing toolkit (AI Verify)','Set standards':'Publish a model-governance framework'},
+  artifact:'Singapore AI Verify & Model AI Governance Framework', url:'https://aiverifyfoundation.sg/',
+  who:'Singapore (IMDA / AI Verify Foundation)', location:'Singapore',
+  desc:{'Test and evaluate':'AI Verify is a government-backed, open-source testing framework and toolkit that lets developers run standardized technical tests and produce transparency reports, including a dedicated track for generative AI. Voluntary.',
+        'Set standards':'Singapore&rsquo;s Model AI Governance Framework (with a 2024 generative-AI edition) sets widely-cited, principles-based governance guidance. Influential across Asia-Pacific; not legally binding.'}},
+
+ {kind:'single', row:'Governments', fns:['Disclose and report','Enforce and impose liability','Monitor post-deployment','Label and trace provenance'], force:'binding', status:'phasing',
+  verb:{'Disclose and report':'Require general-purpose AI documentation','Enforce and impose liability':'Fine up to &euro;15M or 3% of turnover','Monitor post-deployment':'Require serious-incident reporting','Label and trace provenance':'Require machine-readable marking of AI content'},
+  artifact:'EU AI Act', url:'https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai',
+  who:'EU AI Office', location:'European Union',
+  desc:{'Disclose and report':'Requires technical documentation and a public training-data summary for providers of general-purpose AI (GPAI) above 10^25 floating-point operations (FLOP). In force since August 2025.',
+        'Enforce and impose liability':'The European Union AI Office can fine up to &euro;15 million or 3% of global turnover, demand information, and order model recalls. Full powers from August 2026.',
+        'Monitor post-deployment':'Providers of general-purpose AI must report serious incidents to the European Union AI Office under post-market obligations.',
+        'Label and trace provenance':'Article 50 requires providers to mark synthetic audio, image, video, and text in a machine-readable, detectable format. Applies from August 2, 2026; a voluntary Code of Practice (published June 2026) points to standards such as C2PA. Same fines as above apply.'}},
+
+ {kind:'single', row:'Governments', fns:['Set standards','Disclose and report','Enforce and impose liability'], force:'binding', status:'phasing',
+  verb:{'Set standards':'Set safety duties for frontier AI','Disclose and report':'Require transparency for generative & frontier AI','Enforce and impose liability':'Levy fines (grace period through 2026)'},
+  artifact:'South Korea AI Basic Act', url:'https://www.koreaherald.com/article/10659711',
+  who:'Republic of Korea (MSIT)', location:'South Korea',
+  desc:{'Set standards':'The world&rsquo;s second comprehensive national AI law (in force January 22, 2026), and the first to set explicit safety duties for frontier &ldquo;high-performance&rdquo; AI: models trained above 10^26 floating-point operations (FLOP) that are state-of-the-art with potential for widespread impact. Consolidates 19 separate bills into one framework.',
+        'Disclose and report':'Transparency obligations on generative and high-impact AI, plus safety and risk-management duties for frontier systems and for operators of high-impact systems in sensitive domains.',
+        'Enforce and impose liability':'The Ministry of Science and ICT (MSIT) can levy administrative fines, but is running a grace period of at least one year through 2026, deferring fact-finding and penalties except for serious social harm.'}},
+
+ {kind:'single', row:'Governments', fns:['Disclose and report','Enforce and impose liability','Monitor post-deployment'], force:'binding', status:'contested',
+  verb:{'Disclose and report':'Require pre-release risk reports','Enforce and impose liability':'Impose civil penalties for violations','Monitor post-deployment':'Require critical-incident reporting'},
+  artifact:'California SB 53', url:'https://leginfo.legislature.ca.gov/faces/billTextClient.xhtml?bill_id=202520260SB53',
+  who:'California (Attorney General)', location:'US',
+  desc:{'Disclose and report':'Frontier developers, those training models above 10^26 floating-point operations (FLOP), must publish capability and catastrophic-risk assessments before release. Effective January 2026. Now under threat from a federal-preemption push (see the US Executive Orders card).',
+        'Enforce and impose liability':'The California Attorney General may levy civil penalties up to $1 million per violation; large developers must also maintain whistleblower channels.',
+        'Monitor post-deployment':'Critical safety incidents must be reported to the California Office of Emergency Services within 15 days, or 24 hours if there is an imminent public threat.'}},
+
+ {kind:'single', row:'Governments', fns:['Disclose and report'], force:'binding', status:'phasing',
+  verb:'Protect and require whistleblower channels',
+  artifact:'AI whistleblower protections (SB 53 & EU)', url:'https://leginfo.legislature.ca.gov/faces/billTextClient.xhtml?bill_id=202520260SB53',
+  who:'California / EU', location:'US / EU',
+  desc:'An emerging mechanism pulled out here on its own: California SB 53 requires large frontier developers to maintain internal whistleblower channels and protects employees who report catastrophic-risk concerns, and comparable disclosure protections are surfacing in EU implementation. Still narrow, but the only lever that can surface internal safety information against a developer&rsquo;s wishes.'},
+
+ {kind:'single', row:'Governments', fns:['Restrict access'], force:'binding', status:'inforce',
+  verb:'Restrict export of advanced AI chips',
+  artifact:'BIS advanced-computing rule', url:'https://www.federalregister.gov/documents/2026/01/15/2026-00789/revision-to-license-review-policy-for-advanced-computing-commodities',
+  who:'US Bureau of Industry and Security', location:'US',
+  desc:'Licensing controls on advanced AI chips (e.g., Nvidia H200-class), administered by the U.S. Bureau of Industry and Security (BIS); a case-by-case review rule took effect January 2026. Controls have been climbing toward model weights, though weight-level rules have been contested and revised.'},
+
+ {kind:'single', row:'Governments', fns:['Enforce and impose liability'], force:'binding', status:'untested',
+  verb:'Hold developers liable for harms',
+  artifact:'', url:'', who:'Courts', location:'US / EU',
+  desc:'Existing tort and product-liability law applies in principle to AI-caused harm, but is largely untested against frontier-model failures. A latent, unproven lever with no single governing artifact.'},
+
+ {kind:'single', row:'Governments', fns:['Label and trace provenance'], force:'binding', status:'inforce',
+  verb:'Mandate labels on AI-generated content',
+  artifact:'China AI labeling measures', url:'https://www.insideprivacy.com/international/china/china-releases-new-labeling-requirements-for-ai-generated-content/',
+  who:'Cyberspace Administration of China', location:'China',
+  desc:'The Measures for Labeling AI-Generated Content and the mandatory national standard GB 45438-2025 (effective September 1, 2025) require providers to add visible labels and embed metadata markers on AI-generated text, images, audio, and video. The most prescriptive content-labeling regime in force today.'},
+
+ {kind:'single', row:'Governments', fns:['Label and trace provenance'], force:'binding', status:'phasing',
+  verb:'Require provenance disclosure and a detection tool',
+  artifact:'California SB 942 (AI Transparency Act)', url:'https://leginfo.legislature.ca.gov/faces/billTextClient.xhtml?bill_id=202320240SB942',
+  who:'California', location:'US',
+  desc:'The AI Transparency Act requires covered providers (generative-AI systems with over 1 million monthly users) to apply visible labels at generation, embed imperceptible machine-detectable watermarks, offer a free public detection tool, and include provenance data (system name, version, date). The operative date was amended from January 1, 2026 to August 2, 2026 to align with the EU AI Act.'},
+
+ {kind:'single', row:'Governments', fns:['Set standards','Restrict access'], force:'binding', status:'inforce',
+  verb:{'Set standards':'Set conduct rules for generative AI','Restrict access':'License services via security review'},
+  artifact:'China Interim Measures for Generative AI', url:'https://www.whitecase.com/insight-our-thinking/ai-watch-global-regulatory-tracker-china',
+  who:'Cyberspace Administration of China', location:'China',
+  desc:{'Set standards':'The Interim Measures for the Management of Generative AI Services (effective August 2023) set content, data, and labeling rules for public-facing generative AI.',
+        'Restrict access':'Providers must pass a CAC security assessment and file their algorithm before public launch, a de-facto licensing gate. 748 services had completed national-level filing by the end of 2025. Plausibly the strictest pre-deployment regime in force.'}},
+
+ {kind:'single', row:'Governments', fns:['Set standards','Enforce and impose liability'], force:'binding', status:'proposed',
+  verb:{'Set standards':'Bind states by international treaty','Enforce and impose liability':'Require domestic remedies'},
+  artifact:'CoE Framework Convention on AI', url:'https://www.coe.int/en/web/artificial-intelligence/the-framework-convention-on-artificial-intelligence',
+  who:'Council of Europe', location:'International',
+  desc:{'Set standards':'The first legally binding international AI treaty, opened for signature September 2024 with roughly 37 signatories including the United States, United Kingdom, and EU. Parties must ensure AI activity respects human rights, democracy, and the rule of law.',
+        'Enforce and impose liability':'It binds states (which must then legislate and provide remedies), not labs directly, and enters force only after five ratifications including three Council of Europe members.'}},
+
+ {kind:'single', row:'Governments', fns:['Set standards','Test and evaluate'], force:'voluntary', status:'inforce',
+  verb:{'Set standards':'Set federal policy and preempt state law','Test and evaluate':'Benchmark covered frontier models (NSA)'},
+  artifact:'US AI Executive Orders (2025&ndash;26)', url:'https://www.whitehouse.gov/presidential-actions/2026/06/promoting-advanced-artificial-intelligence-innovation-and-security/',
+  who:'US Executive Branch', location:'US',
+  desc:{'Set standards':'The administration favors innovation over regulation and is pushing federal preemption: a December 2025 order set up an AI Litigation Task Force to challenge state AI laws, putting it in direct tension with California SB 53 on this same map.',
+        'Test and evaluate':'A June 2026 order directs the National Security Agency to build a classified benchmarking process for &ldquo;covered frontier models&rdquo; and offers labs a voluntary channel to give the government up to 30 days of pre-release access.'}},
+
+ {kind:'single', row:'Governments', fns:['Enforce and impose liability'], force:'binding', status:'inforce',
+  verb:'Apply existing privacy, copyright and competition law',
+  artifact:'', url:'', who:'Regulators and courts', location:'US / EU',
+  desc:'The most active enforcement to date runs through existing law, not AI-specific statutes: data-protection authorities under GDPR (Italy&rsquo;s Garante temporarily banned ChatGPT in 2023), copyright suits (NYT v. OpenAI and others), and consumer-protection and competition actions (the FTC and UK CMA reviews of lab-cloud partnerships). Binding and in use now, though outcomes for frontier models remain unsettled.'},
+
+ {kind:'single', row:'Governments', fns:['Set standards'], force:'binding', status:'proposed',
+  verb:'Legislate a risk-based AI framework',
+  artifact:'Brazil PL 2338', url:'https://www.loc.gov/item/global-legal-monitor/2025-05-23/brazil-senate-advances-discussions-on-bill-to-regulate-ai-use/',
+  who:'Brazilian National Congress', location:'Brazil',
+  desc:'Brazil&rsquo;s comprehensive AI bill: Senate-approved in December 2024 and under review in the Chamber of Deputies since March 2025. Modeled on the EU AI Act &mdash; risk tiers that ban &ldquo;excessive-risk&rdquo; systems and require impact assessments for high-risk uses. Not yet enacted, with no effective date.'},
+
+ {kind:'single', row:'Governments', fns:['Set standards'], force:'voluntary', status:'inforce',
+  verb:'Issue lightweight AI governance guidelines',
+  artifact:'India AI Governance Guidelines', url:'https://indiaai.s3.ap-south-1.amazonaws.com/docs/guidelines-governance.pdf',
+  who:'MeitY (IndiaAI Mission)', location:'India',
+  desc:'Issued November 2025 under the IndiaAI Mission. A deliberately &ldquo;lightweight,&rdquo; innovation-first framework that leans on existing law rather than a dedicated AI statute, with institutional bodies (an AI Governance Group, an expert committee, and an AI Safety Institute) for oversight. India hosts the AI Impact Summit in February 2026.'},
+
+ {kind:'single', row:'Governments', fns:['Label and trace provenance'], force:'binding', status:'inforce',
+  verb:'Require labeling of AI-generated content',
+  artifact:'India IT Rules SGI Amendment (2026)', url:'https://chambers.com/articles/government-notifies-information-technology-amendment-rules-2026',
+  who:'MeitY', location:'India',
+  desc:'The Information Technology (Intermediary Guidelines) Amendment Rules, 2026 (notified February 10, effective February 20, 2026) target &ldquo;synthetically generated information.&rdquo; Platforms must collect user declarations, label AI-generated content visibly across at least 10% of its surface or opening, and embed provenance metadata where feasible. India&rsquo;s first genuinely binding AI rule.'},
+
+ // ===== INDEPENDENT INSTITUTIONS =====
+ {kind:'single', row:'Independent institutions', fns:['Set standards'], force:'practice', tag:'Standards body',
+  verb:'Set a certifiable management standard',
+  artifact:'ISO/IEC 42001', url:'https://www.iso.org/standard/42001', who:'ISO &amp; IEC', location:'International',
+  desc:'The first international AI management-system standard, from the International Organization for Standardization (ISO) and International Electrotechnical Commission (IEC). Certifiable and increasingly expected by buyers, but adoption is voluntary. A growing set of accredited third-party auditors certifies organizations against it, which is what gives the standard market teeth.'},
+
+ {kind:'single', row:'Independent institutions', fns:['Set standards'], force:'practice', tag:'Standards body',
+  verb:'Publish ethics-by-design standards',
+  artifact:'IEEE 7000-series', url:'https://standards.ieee.org/initiatives/autonomous-intelligence-systems/',
+  who:'IEEE', location:'International',
+  desc:'The IEEE 7000-series (e.g., IEEE 7000 on ethical system design, 7001 on transparency) operationalizes responsible-AI principles into certifiable engineering practice. A long-standing professional-standards track that complements ISO/IEC 42001. Voluntary to adopt.'},
+
+ {kind:'list', row:'Independent institutions', fns:['Test and evaluate'], force:'voluntary', tag:'Eval lab',
+  verb:'Run independent model evaluations', who:'Independent non-profits', location:'US, UK',
+  items:[
+   {name:'Apollo Research', artifact:'Deception and scheming evals', url:'https://www.apolloresearch.ai/'},
+   {name:'METR', artifact:'Autonomy and misuse evals', url:'https://metr.org/'},
+   {name:'Redwood Research', artifact:'AI control research', url:'https://www.redwoodresearch.org/'},
+  ],
+  desc:'Independent non-profits, including METR (Model Evaluation and Threat Research), that evaluate frontier models for dangerous capabilities under voluntary agreements with labs.'},
+
+ {kind:'list', row:'Independent institutions', fns:['Test and evaluate'], force:'voluntary', tag:'Watchdog',
+  verb:'Rate labs&rsquo; risk management', who:'Independent watchdogs', location:'US, Europe',
+  items:[
+   {name:'SaferAI', artifact:'Risk Management Ratings', url:'https://ratings.safer-ai.org/'},
+   {name:'AI Lab Watch', artifact:'Safety scorecard', url:'https://ailabwatch.org/'},
+   {name:'Future of Life Institute', artifact:'AI Safety Index', url:'https://futureoflife.org/ai-safety-index-winter-2025/'},
+   {name:'Guidelight AI Standards', artifact:'Safety standards and ratings', url:'https://guidelight.ai/'},
+   {name:'The Midas Project', artifact:'AI Safety Watchtower', url:'https://www.themidasproject.com/'},
+  ],
+  desc:'Independent watchdogs that score, rank, and track the labs themselves on the quality of their risk management, safety practices, and public commitments, rather than testing the models. Their ratings and reports create external accountability pressure. Some, like Guidelight and SaferAI, also author the standards they grade against.'},
+
+ {kind:'list', row:'Independent institutions', fns:['Test and evaluate'], force:'practice', tag:'Benchmark',
+  verb:'Measure models against shared safety benchmarks', who:'Benchmark developers', location:'US',
+  items:[
+   {name:'MLCommons', artifact:'AILuminate', url:'https://mlcommons.org/benchmarks/ailuminate/'},
+   {name:'Stanford CRFM', artifact:'HELM', url:'https://crfm.stanford.edu/helm/'},
+   {name:'Center for AI Safety', artifact:'WMDP benchmark', url:'https://www.wmdp.ai/'},
+  ],
+  desc:'Openly developed, standardized benchmarks that score models on safety-relevant dimensions, from broad hazard categories (AILuminate) to dangerous-knowledge proxies in biology, chemistry, and cyber (WMDP). They measure how a model performs but do not set the level it must reach, which is why they sit under testing rather than Set standards. Unlike bespoke lab evaluations, they give comparable public yardsticks. Voluntary to adopt, and each captures only a slice of safety.'},
+
+ {kind:'single', row:'Independent institutions', fns:['Label and trace provenance'], force:'lawref', tag:'Standards body',
+  verb:'Set the content-provenance standard',
+  artifact:'C2PA Content Credentials', url:'https://c2pa.org/',
+  who:'C2PA', location:'International',
+  desc:'The Coalition for Content Provenance and Authenticity (Adobe, Microsoft, Google, OpenAI, BBC and others) publishes the open Content Credentials standard, a cryptographically signed manifest recording a file&rsquo;s origin and edit history. It is the de-facto technical baseline that the EU AI Act Code of Practice and several labs build on. Adoption is voluntary unless a law (e.g., EU Article 50) requires marking.'},
+
+ {kind:'single', row:'Independent institutions', fns:['Monitor post-deployment'], force:'voluntary', tag:'Tracker',
+  verb:'Track publicly reported AI harms',
+  artifact:'OECD AI Incidents Monitor', url:'https://oecd.ai/en/incidents', who:'OECD', location:'International',
+  desc:'A global tracker run by the Organisation for Economic Co-operation and Development (OECD), logging AI harms from public reporting. Informational and voluntary: it documents, it cannot compel.'},
+
+ {kind:'single', row:'Independent institutions', fns:['Set standards'], force:'practice', tag:'Intergovernmental',
+  verb:'Set the intergovernmental AI standard',
+  artifact:'OECD AI Principles', url:'https://oecd.ai/en/ai-principles',
+  who:'OECD', location:'International',
+  desc:'The first intergovernmental AI standard (2019, updated May 2024), endorsed by 47 jurisdictions. Non-binding, but the reference point most national frameworks build on.'},
+
+ {kind:'single', row:'Independent institutions', fns:['Test and evaluate'], force:'voluntary', tag:'Expert panel',
+  verb:'Synthesize the scientific risk evidence',
+  artifact:'International AI Safety Report', url:'https://internationalaisafetyreport.org/',
+  who:'International expert panel', location:'International',
+  desc:'A government-commissioned but independently authored review of the evidence on advanced-AI capabilities and risks, chaired by Yoshua Bengio. The first edition (January 2025) drew on more than 100 experts nominated by 30 countries plus the EU and UN. It informs the AI summit process; it sets no rules.'},
+
+ {kind:'single', row:'Independent institutions', fns:['Test and evaluate'], force:'voluntary', tag:'Expert panel',
+  verb:'Assess AI risks for the UN system',
+  artifact:'UN Independent Intl Scientific Panel on AI', url:'https://www.un.org/global-digital-compact/en/ai',
+  who:'United Nations', location:'International',
+  desc:'Established by the UN General Assembly under the Global Digital Compact, this 40-member panel (appointed February 2026 from 2,600+ applicants across 140+ countries) issues evidence-based scientific assessments of AI risks and opportunities. It feeds the parallel Global Dialogue on AI Governance (first session Geneva, July 2026). Knowledge production with near-universal membership; it sets no rules.'},
+
+ {kind:'gap', row:'Independent institutions', fns:['Enforce and impose liability'],
+  verb:'Insurance & liability markets',
+  note:'No market prices frontier-model risk yet.',
+  desc:'Largely absent today. Proposals exist for mandatory liability insurance or third-party risk pricing as a market-based governance lever, but no live regime prices frontier-model risk. Independent institutions can rate and pressure, but cannot impose consequences &mdash; a structurally empty cell worth watching.'},
+
+ // ===== INFRASTRUCTURE & INTERMEDIARIES =====
+ {kind:'single', row:'Infrastructure & intermediaries', fns:['Restrict access'], force:'voluntary',
+  verb:'Enforce cloud acceptable-use policies',
+  artifact:'', url:'', who:'Cloud providers', location:'International',
+  desc:'The major cloud and compute providers (AWS, Microsoft Azure, Google Cloud) set acceptable-use policies that bar training or serving models for prohibited uses, and can suspend accounts. Self-imposed, but a real chokepoint: frontier training runs depend on their infrastructure. Note that some of these firms are also AI labs themselves.'},
+
+ {kind:'single', row:'Infrastructure & intermediaries', fns:['Restrict access','Disclose and report'], force:'voluntary',
+  verb:{'Restrict access':'Gate model downloads','Disclose and report':'Host model cards and licenses'},
+  artifact:'Hugging Face content policy', url:'https://huggingface.co/content-policy',
+  who:'Hugging Face', location:'International',
+  desc:{'Restrict access':'The dominant model-hosting platform gates access to many weights behind click-through licenses or manual approval, and enforces a content policy that can remove models. A distribution chokepoint for open-weight models.',
+        'Disclose and report':'Hosts the model cards and license terms that accompany most open-weight releases, making it the de-facto disclosure venue for open models.'}},
+
+ {kind:'list', row:'Infrastructure & intermediaries', fns:['Restrict access'], force:'voluntary',
+  verb:'Control the supply of advanced AI compute', who:'Chip & compute providers', location:'US, Taiwan, Netherlands',
+  items:[
+   {name:'NVIDIA', artifact:'GPUs + export compliance', url:''},
+   {name:'TSMC', artifact:'Advanced fabrication', url:''},
+   {name:'ASML', artifact:'EUV lithography', url:''},
+   {name:'Hyperscalers', artifact:'In-house accelerators', url:''},
+  ],
+  desc:'The firms that design, fabricate, and equip advanced AI compute sit at the physical chokepoint that export controls operate on. They are mostly objects of governance, but also self-govern through export-compliance and customer-screening programs. Extreme concentration here &mdash; NVIDIA in GPUs, TSMC in fabrication, ASML in lithography &mdash; is precisely what makes compute-based governance feasible.'},
+
+ {kind:'gap', row:'Infrastructure & intermediaries', fns:['Enforce and impose liability'],
+  verb:'No liability for intermediaries',
+  note:'Chokepoints, but no liability for what runs on them.',
+  desc:'Compute and distribution providers are chokepoints for access, but bear essentially no legal liability for what is trained or served on their infrastructure. Whether that should change (e.g., a duty to suspend access once misuse is credibly reported) is an open governance question.'},
+
+ {kind:'gap', row:'Infrastructure & intermediaries', fns:['Monitor post-deployment'],
+  verb:'Open weights cannot be recalled',
+  note:'Once weights are public, no recall is possible.',
+  desc:'Once model weights are released publicly, no actor can revoke access, recall the model, or reliably track downstream use. Access restriction, post-deployment monitoring, and enforcement all stop working at once.'},
+
+ {kind:'single', row:'Independent institutions', fns:['Disclose and report'], force:'voluntary',
+  verb:'Score labs on disclosure',
+  artifact:'Foundation Model Transparency Index', url:'https://crfm.stanford.edu/fmti/', who:'Stanford CRFM', location:'US',
+  desc:'A Stanford Center for Research on Foundation Models (CRFM) index, run with Princeton and MIT, that scores major developers on how much they disclose, from training data and compute to evaluations and downstream impact. It compels nothing, but creates public pressure and tracks whether transparency moves over time. The 2025 edition found the average score fell to 40 out of 100, down from 58 in 2024.'},
+
+ {kind:'gap', row:'Governments', fns:['Disclose and report'],
+  verb:'Training-data governance is thin',
+  note:'Few rules govern what goes into training.',
+  desc:'Almost everything on this map governs model outputs and release. What goes into training, copyright, consent, and the provenance of scraped data, has few dedicated rules. The EU AI Act requires only a high-level training-data summary, and input questions reach the courts only after the fact (see the copyright suits under enforcement). Input-side governance remains thin.'},
+
+ {kind:'gap', row:'Governments', fns:['Monitor post-deployment'],
+  verb:'Agentic systems are barely governed',
+  note:'Almost no binding oversight of autonomous, tool-using agents.',
+  desc:'Nearly every mechanism here treats a model as a content generator. Tool-using, autonomous agents that take actions in the world &mdash; executing code, making purchases, chaining tasks across systems &mdash; have almost no dedicated binding oversight. No regime requires testing of agentic capabilities before deployment or monitors what deployed agents actually do once acting on their own. The fastest-moving gap on the map.'},
+];
+
+const TIMELINE=[
+ {date:'Aug 2023', force:'binding', status:'inforce', loc:'China', name:'China Interim Measures for Generative AI', note:'First comprehensive rules for public generative-AI services, building on China&rsquo;s 2022&ndash;23 algorithm-recommendation and deep-synthesis provisions; security-review filing gate.'},
+ {date:'Oct 2023', force:'binding', status:'rescinded', loc:'US', name:'US Executive Order 14110 on AI', note:'First US federal AI rules: mandatory reporting of large training runs via the Defense Production Act. Rescinded January 2025.'},
+ {date:'Oct 2023', force:'practice', status:'inforce', loc:'International', name:'G7 Hiroshima Code of Conduct', note:'Voluntary international code for advanced-AI developers; feeds national frameworks and aligns with the OECD Principles.'},
+ {date:'Nov 2023', force:'voluntary', status:'inforce', loc:'International', name:'Bletchley Park AI Safety Summit', note:'Bletchley Declaration; launches the summit track.'},
+ {date:'Dec 2023', force:'practice', status:'inforce', loc:'International', name:'ISO/IEC 42001 published', note:'First certifiable international AI management-system standard.'},
+ {date:'Mar 2024', force:'voluntary', status:'inforce', loc:'International', name:'UN General Assembly AI resolution', note:'First UN resolution on safe, trustworthy AI.'},
+ {date:'May 2024', force:'voluntary', status:'inforce', loc:'International', name:'Seoul AI Summit', note:'Frontier AI Safety Commitments signed by 16+ companies.'},
+ {date:'Aug 2024', force:'binding', status:'phasing', loc:'European Union', name:'EU AI Act enters into force', note:'Obligations phase in over the following three years.'},
+ {date:'Sep 2024', force:'binding', status:'pending', loc:'International', name:'CoE Framework Convention opens for signature', note:'First binding international AI treaty; signed but not yet in force (awaits five ratifications).'},
+ {date:'Sep 2024', force:'voluntary', status:'inforce', loc:'International', name:'UN Global Digital Compact adopted', note:'Mandates a UN scientific panel + governance dialogue.'},
+ {date:'Jan 2025', force:'voluntary', status:'inforce', loc:'US', name:'US rescinds Executive Order 14110', note:'Removes the federal large-training-run reporting baseline; pivot to an innovation-first posture.'},
+ {date:'Jan 2025', force:'voluntary', status:'inforce', loc:'International', name:'International AI Safety Report, 1st edition', note:'Bengio-chaired synthesis of the risk evidence.'},
+ {date:'Feb 2025', force:'binding', status:'inforce', loc:'European Union', name:'EU AI Act first obligations apply', note:'Prohibited-practice bans and AI-literacy duties take effect &mdash; the Act&rsquo;s first binding bite.'},
+ {date:'Feb 2025', force:'voluntary', status:'inforce', loc:'International', name:'Paris AI Action Summit', note:'US and UK decline to sign the summit declaration.'},
+ {date:'Jun 2025', force:'practice', status:'inforce', loc:'Japan', name:'Japan AI Promotion Act enacted', note:'Japan&rsquo;s first AI law; principles-based and innovation-first, with no penalties.'},
+ {date:'Aug 2025', force:'binding', status:'phasing', loc:'European Union', name:'EU AI Act GPAI obligations apply', note:'Documentation + training-data summary for general-purpose AI.'},
+ {date:'Aug 2025', force:'voluntary', status:'inforce', loc:'International', name:'UN Scientific Panel & Global Dialogue established', note:'Formal UN AI governance machinery created.'},
+ {date:'Sep 2025', force:'binding', status:'inforce', loc:'China', name:'China AI content-labeling measures effective', note:'GB 45438-2025; most prescriptive labeling regime in force.'},
+ {date:'Dec 2025', force:'voluntary', status:'inforce', loc:'US', name:'US order on federal preemption', note:'AI Litigation Task Force to challenge state AI laws.'},
+ {date:'Jan 2026', force:'binding', status:'contested', loc:'US', name:'California SB 53 takes effect', note:'Pre-release catastrophic-risk reports for frontier developers; under federal-preemption threat.'},
+ {date:'Jan 2026', force:'binding', status:'inforce', loc:'South Korea', name:'South Korea AI Basic Act in force', note:'World&rsquo;s second comprehensive national AI law (effective Jan 22); fines deferred through 2026.'},
+ {date:'Jan 2026', force:'binding', status:'inforce', loc:'US', name:'US BIS advanced-computing chip rule', note:'Case-by-case license review for advanced AI chips (effective Jan 15).'},
+ {date:'Jan 2026', force:'binding', status:'phasing', loc:'US', name:'US KYC rule for cloud (IaaS)', note:'Customer verification + large-training-run reporting at the compute chokepoint.'},
+ {date:'Feb 2026', force:'voluntary', status:'inforce', loc:'International', name:'UN Scientific Panel members appointed', note:'40 experts from 140+ countries.'},
+ {date:'Jun 2026', force:'voluntary', status:'inforce', loc:'US', name:'US Executive Order on frontier AI & cybersecurity', note:'Voluntary NSA benchmarking; up to 30-day pre-release access.'},
+ {date:'Jul 2026', force:'voluntary', loc:'International', name:'UN Global Dialogue, first session (Geneva)', note:'Inaugural intergovernmental session.'},
+ {date:'Aug 2026', force:'binding', loc:'European Union', name:'EU AI Act: Art. 50 + full enforcement powers', note:'Synthetic-content marking duties and the AI Office&rsquo;s full fining powers begin.'},
+ {date:'Aug 2026', force:'binding', loc:'US', name:'California SB 942 operative', note:'AI Transparency Act: provenance labels, watermarks, and a free public detection tool.'},
+];
+
+const matrix=document.getElementById('matrix');
+const panel=document.getElementById('panel');
+const pcontent=document.getElementById('pcontent');
+document.getElementById('pclose').addEventListener('click',()=>{
+  panel.classList.add('empty');
+  if(activeCard){activeCard.classList.remove('active');activeCard=null;}
+});
+let activeCard=null;
+
+function pick(v,fn){ return (typeof v==='string')?v:(v[fn]||Object.values(v)[0]); }
+
+function statusTag(card){
+  return card.status?`<div class="tags"><span class="status ${card.status}">${STATUS_LABEL[card.status]||card.status}</span></div>`:'';
+}
+
+function listRows(items,cls){
+  return items.map(it=> it.url
+    ? `<div class="${cls}"><span class="lname">${it.name}</span> &middot; <a class="lart" href="${it.url}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${it.artifact}&#8599;</a></div>`
+    : `<div class="${cls}"><span class="lname">${it.name}</span> &middot; <span class="lnone">${it.artifact}</span></div>`
+  ).join('');
+}
+
+function makeCard(card,fn){
+  const el=document.createElement('div');
+  if(card.kind==='gap'){
+    el.className='card gap';
+    el.dataset.gap='1';
+    el.innerHTML=`<div class="gaptag">Notable gap</div><div class="verb">${card.verb}</div><div class="note">${card.note||''}</div>`;
+    el.addEventListener('click',()=>{
+      if(activeCard)activeCard.classList.remove('active');
+      activeCard=el;el.classList.add('active');
+      showDetail(card,fn);
+    });
+    return el;
+  }
+  el.className='card';
+  el.style.borderLeftColor=COLORS[card.force];
+  el.dataset.force=card.force;
+  el.dataset.status=card.status||'none';
+  el.dataset.locs=normLocations(card.location).join('|');
+  if(card.kind==='list'){
+    el.innerHTML=`<div class="verb">${card.verb}</div>${statusTag(card)}<div class="who">${card.who}</div><div class="loc">${card.location}</div>`;
+  } else {
+    const art=card.url
+      ? `<a class="art" href="${card.url}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${card.artifact}&#8599;</a>`:'';
+    el.innerHTML=`<div class="verb">${pick(card.verb,fn)}</div>${statusTag(card)}${art}<div class="who">${card.who}</div><div class="loc">${card.location}</div>`;
+  }
+  el.addEventListener('click',()=>{
+    if(activeCard)activeCard.classList.remove('active');
+    activeCard=el;el.classList.add('active');
+    showDetail(card,fn);
+  });
+  return el;
+}
+
+// header row
+matrix.appendChild(Object.assign(document.createElement('div'),{className:'corner'}));
+COLUMNS.forEach(col=>{
+  const h=document.createElement('div');h.className='chead';
+  h.innerHTML=`<div class="cf">${col.fn}</div><div class="cd">${col.desc}</div>`;
+  matrix.appendChild(h);
+});
+// actor rows
+ROWS.forEach((r,ri)=>{
+  const lbl=document.createElement('div');lbl.className='rlabel';
+  lbl.innerHTML=`${r.row}<small>${r.sub}</small>`;
+  matrix.appendChild(lbl);
+  COLUMNS.forEach(col=>{
+    const cell=document.createElement('div');cell.className='cell';
+    const cards=CARDS.filter(c=>c.row===r.row && c.fns.includes(col.fn));
+    const frank={binding:0,lawref:1,practice:2,voluntary:3};
+    const srank={inforce:0,phasing:1,contested:2,proposed:3,untested:4};
+    cards.sort((a,b)=>{
+      const fa=a.force in frank?frank[a.force]:4, fb=b.force in frank?frank[b.force]:4;
+      if(fa!==fb) return fa-fb;
+      const sa=a.status in srank?srank[a.status]:5, sb=b.status in srank?srank[b.status]:5;
+      return sa-sb;
+    });
+    if(cards.length===0){ cell.innerHTML='<span class="empty">&middot;</span>'; }
+    else cards.forEach(c=>cell.appendChild(makeCard(c,col.fn)));
+    matrix.appendChild(cell);
+  });
+});
+
+function showDetail(card,fn){
+  panel.classList.remove('empty');
+  if(card.kind==='gap'){
+    pcontent.innerHTML=`
+      <div class="ptop"><span class="pname">${card.verb}</span><span class="pill" style="background:#9aa0a6">Notable gap</span></div>
+      <div class="pmeta">${fn} &nbsp;·&nbsp; ${card.row}</div>
+      <div class="pbody">${card.desc}</div>`;
+    return;
+  }
+  const forcePill=`<span class="pill" style="background:${COLORS[card.force]}">${FORCE_LABEL[card.force]}</span>`;
+  const statusPill=card.status?`<span class="status ${card.status}" style="margin-left:2px">${STATUS_LABEL[card.status]||card.status}</span>`:'';
+  if(card.kind==='list'){
+    pcontent.innerHTML=`
+      <div class="ptop"><span class="pname">${card.verb}</span>${forcePill}${statusPill}</div>
+      <div class="pmeta">${fn} &nbsp;·&nbsp; ${card.row}</div>
+      <div class="pbody">${card.desc}</div>
+      <div class="plist">${listRows(card.items,'')}</div>`;
+  } else {
+    const title=card.artifact || pick(card.verb,fn);
+    const actionLine = card.artifact ? `<div class="pmeta" style="margin-bottom:2px;color:#3a424e;">Action: ${pick(card.verb,fn)}</div>`:'';
+    const link=card.url
+      ? `<a class="part" href="${card.url}" target="_blank" rel="noopener">Open artifact: ${card.artifact} &#8599;</a>`:'';
+    pcontent.innerHTML=`
+      <div class="ptop"><span class="pname">${title}</span>${forcePill}${statusPill}</div>
+      ${actionLine}
+      <div class="pmeta">${fn} &nbsp;·&nbsp; ${card.row} &nbsp;·&nbsp; ${card.who} &nbsp;·&nbsp; ${card.location}</div>
+      <div class="pbody">${pick(card.desc,fn)}</div>
+      ${link}`;
+  }
+}
+
+// ---- matrix filters (Location / Status / Binding force) ----
+const FORCE_VALS=['binding','lawref','practice','voluntary'];
+const STATUS_ORDER=['inforce','phasing','contested','proposed','pending','scheduled','rescinded','untested','none'];
+const STATUS_FILT_LABEL=Object.assign({},STATUS_LABEL,{none:'Ongoing / n.a.'});
+const statusPresent=new Set();
+CARDS.forEach(c=>{ if(c.kind!=='gap') statusPresent.add(c.status||'none'); });
+TIMELINE.forEach(e=>{ statusPresent.add(e.status||'scheduled'); });
+const statusVals=STATUS_ORDER.filter(s=>statusPresent.has(s));
+const locSet=new Set();
+CARDS.forEach(c=>{ if(c.kind!=='gap') normLocations(c.location).forEach(l=>locSet.add(l)); });
+TIMELINE.forEach(e=>{ if(e.loc) locSet.add(e.loc); });
+const locVals=[...locSet].sort((a,b)=> a==='International'?1 : b==='International'?-1 : a.localeCompare(b));
+
+const activeForce=new Set(FORCE_VALS);
+const activeStatus=new Set(statusVals);
+const activeLoc=new Set(locVals);
+
+function applyFilters(){
+  const apply=el=>{
+    if(el.dataset.gap){ el.classList.remove('dim'); return; }
+    const okF=activeForce.has(el.dataset.force);
+    const okS=activeStatus.has(el.dataset.status||'none');
+    const locs=(el.dataset.locs||'').split('|').filter(Boolean);
+    const okL=locs.length? locs.some(l=>activeLoc.has(l)) : true;
+    el.classList.toggle('dim', !(okF&&okS&&okL));
+  };
+  document.querySelectorAll('#matrix .card, #view-timeline .tlmech').forEach(apply);
+}
+
+const ddResetters=[];
+function buildDropdown(container,label,options,activeSet){
+  const dd=document.createElement('div'); dd.className='dd';
+  const btn=document.createElement('button'); btn.className='dd-btn';
+  const menu=document.createElement('div'); menu.className='dd-menu hidden';
+  function updateBtn(){
+    const sel=options.filter(o=>activeSet.has(o.val)).length;
+    btn.innerHTML=`${label} <span class="cnt">${sel===options.length?'All':sel+'/'+options.length}</span><span class="caret">&#9662;</span>`;
+  }
+  const tools=document.createElement('div'); tools.className='dd-tools';
+  const allB=document.createElement('button'); allB.textContent='Select all';
+  const noneB=document.createElement('button'); noneB.textContent='Clear';
+  tools.append(allB,noneB); menu.appendChild(tools);
+  options.forEach(o=>{
+    const row=document.createElement('label'); row.className='dd-opt';
+    const cb=document.createElement('input'); cb.type='checkbox'; cb.checked=activeSet.has(o.val);
+    cb.addEventListener('change',()=>{ cb.checked?activeSet.add(o.val):activeSet.delete(o.val); updateBtn(); applyFilters(); });
+    row.appendChild(cb);
+    if(o.color){ const d=document.createElement('span'); d.className='dd-dot'; d.style.background=o.color; row.appendChild(d); }
+    const sp=document.createElement('span'); sp.textContent=o.label; row.appendChild(sp);
+    menu.appendChild(row); o._cb=cb;
+  });
+  function selectAll(){ options.forEach(o=>{activeSet.add(o.val);o._cb.checked=true;}); updateBtn(); }
+  function clearAll(){ options.forEach(o=>{activeSet.delete(o.val);o._cb.checked=false;}); updateBtn(); }
+  allB.addEventListener('click',()=>{ selectAll(); applyFilters(); });
+  noneB.addEventListener('click',()=>{ clearAll(); applyFilters(); });
+  btn.addEventListener('click',e=>{ e.stopPropagation();
+    document.querySelectorAll('.dd-menu').forEach(m=>{ if(m!==menu) m.classList.add('hidden'); });
+    menu.classList.toggle('hidden'); });
+  menu.addEventListener('click',e=>e.stopPropagation());
+  dd.append(btn,menu); container.appendChild(dd);
+  ddResetters.push(selectAll); updateBtn();
+}
+
+const fb=document.getElementById('filterbar');
+fb.innerHTML='<span class="flabel">Filter</span>';
+buildDropdown(fb,'Location', locVals.map(v=>({val:v,label:v})), activeLoc);
+buildDropdown(fb,'Status', statusVals.map(v=>({val:v,label:STATUS_FILT_LABEL[v]||v})), activeStatus);
+buildDropdown(fb,'Binding force', FORCE_VALS.map(v=>({val:v,label:FORCE_LABEL[v],color:COLORS[v]})), activeForce);
+const resetBtn=document.createElement('button'); resetBtn.className='clearall'; resetBtn.textContent='Reset';
+resetBtn.addEventListener('click',()=>{ ddResetters.forEach(f=>f()); applyFilters(); });
+fb.appendChild(resetBtn);
+document.addEventListener('click',()=>document.querySelectorAll('.dd-menu').forEach(m=>m.classList.add('hidden')));
+
+// timeline
+const tlEl=document.getElementById('view-timeline');
+const MON={Jan:0,Feb:1,Mar:2,Apr:3,May:4,Jun:5,Jul:6,Aug:7,Sep:8,Oct:9,Nov:10,Dec:11};
+const MNAMES=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function toYM(d){const p=d.split(' ');return (+p[1])*12+MON[p[0]];}
+function ymLabel(ym){return MNAMES[((ym%12)+12)%12]+' '+Math.floor(ym/12);}
+(function renderTimeline(){
+  const n=new Date();
+  const nowYM=n.getFullYear()*12+n.getMonth();
+  const items=[...TIMELINE].sort((a,b)=>toYM(a.date)-toYM(b.date));
+  const byMonth={};
+  items.forEach(e=>{const k=toYM(e.date);(byMonth[k]=byMonth[k]||[]).push(e);});
+  const firstYM=toYM(items[0].date), lastYM=toYM(items[items.length-1].date);
+  let html='<div class="tl">';
+  for(let ym=firstYM; ym<=lastYM; ym++){
+    const evs=byMonth[ym]||[];
+    const isFutureM=ym>nowYM;
+    html+=`<div class="tlmonth"><div class="mlabel">${ymLabel(ym)}</div>`;
+    evs.forEach(e=>{
+      const st=isFutureM?'scheduled':(e.status||'inforce');
+      const pill=(st && st!=='inforce')?`<span class="tlstatus ${st}">${STATUS_LABEL[st]||st}</span>`:'';
+      html+=`<div class="tlmech ${isFutureM?'future ':''}${st}" data-force="${e.force}" data-status="${st}" data-locs="${e.loc||'International'}" style="border-left-color:${COLORS[e.force]}">
+        <div class="tlmrow"><span class="tlname">${e.name}</span>${pill}</div>
+        <div class="tlnote">${e.note}</div>
+      </div>`;
+    });
+    html+='</div>';
+  }
+  html+='</div>';
+  tlEl.innerHTML=html;
+})();
+
+document.querySelectorAll('#viewtog button').forEach(b=>{
+  b.addEventListener('click',()=>{
+    document.querySelectorAll('#viewtog button').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on');
+    const v=b.dataset.view;
+    document.getElementById('view-matrix').classList.toggle('hidden',v!=='matrix');
+    document.getElementById('view-timeline').classList.toggle('hidden',v!=='timeline');
+    if(v!=='matrix'){panel.classList.add('empty');if(activeCard){activeCard.classList.remove('active');activeCard=null;}}
+  });
+});
+</script>
+</body>
+</html>
